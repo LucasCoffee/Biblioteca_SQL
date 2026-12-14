@@ -1,0 +1,66 @@
+Create DataBase Uni5by5_Firmino;
+
+Use Uni5by5_Firmino;
+
+create table Usuarios (
+
+	CodigoUsuario int not null identity(1000, 100),
+	Nome varchar(50) not null,
+	Email varchar(150) not null,
+	Telefone char(14),
+	DataCadastro Date default CONVERT (date, SYSDATETIME())
+
+	constraint pk_usuario primary key(CodigoUsuario),
+	constraint uq_usuario_email unique(Email)
+);
+
+create table Autores (
+
+	CodigoAutor int not null identity(1000, 100),
+	Nome varchar(50) not null,
+	Nacionalidade varchar(30)
+
+	constraint pk_autores primary key(CodigoAutor)
+
+)
+
+create table Livros(
+	
+	ISBM int not null,
+	Titulos varchar(200) not null,
+	Editora varchar(70),
+	AnoPublicacao Date,
+	QuantidadeDisponivel int not null default 1,
+
+	constraint pk_livro primary key(ISBM),
+)
+
+create table AutorLivro(
+
+	Id int not null identity(1, 1),
+	CodigoAutor int,
+	CodigoLivro int,
+
+	constraint pk_autor_livro primary key(CodigoAutor, CodigoLivro),
+	constraint uq_autor_livro unique(id),
+	constraint fk_cod_autor_livro foreign key(CodigoAutor) references Autores(CodigoAutor),
+	constraint fk_cod_livro_autor foreign key(CodigoLivro) references Livros(ISBM)
+
+)
+
+create table Emprestimos(
+
+	Id int not null identity(1, 1),
+	CodigoUsuario int,
+	CodigoLivro int,
+	DataEmprestimo Date default CONVERT (date, SYSDATETIME()),
+	DataPrevisaoDevolucao Date,
+	DataRealDevolucao Date,
+	Situacao char(9),
+
+	constraint pk_usuario_livro primary key(id, CodigoUsuario, CodigoLivro),
+	constraint fk_cod_usuario_livro foreign key(CodigoUsuario) references Usuarios(CodigoUsuario),
+	constraint fk_cod_livro_usuarios foreign key(CodigoLivro) references Livros(ISBM)
+
+)
+
