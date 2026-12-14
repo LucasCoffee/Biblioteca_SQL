@@ -1,0 +1,38 @@
+USE Uni5by5_Firmino;
+GO
+
+INSERT INTO Usuarios (Nome, Email, Telefone)
+VALUES 
+    ('Ana Clara Souza', 'ana.souza@email.com', '(16)99123-4567'),
+    ('Bruno Oliveira', 'bruno.oliveira@email.com', '(16)98234-5678'),
+    ('Carla Mendes', 'carla.mendes@email.com', '(11)97345-6789'),
+    ('Diego Ferreira', 'diego.ferreira@email.com', '(21)96456-7890');
+
+INSERT INTO Autores (Nome, Nacionalidade)
+VALUES 
+    ('Machado de Assis', 'Brasileira'),
+    ('George Orwell', 'Britânica'),
+    ('Clarice Lispector', 'Brasileira'),
+    ('J.R.R. Tolkien', 'Britânica');
+
+INSERT INTO Livros (ISBM, Titulos, Editora, AnoPublicacao, QuantidadeDisponivel)
+VALUES 
+    (10001, 'Dom Casmurro', 'Companhia das Letras', '1899-01-01', 5),
+    (10002, '1984', 'Companhia das Letras', '1949-06-08', 3),
+    (10003, 'A Hora da Estrela', 'Rocco', '1977-10-01', 4),
+    (10004, 'O Hobbit', '', '1937-09-21', 6);
+
+INSERT INTO AutorLivro (CodigoAutor, CodigoLivro)
+VALUES 
+    (1000, 10001),
+    (1100, 10002),
+    (1200, 10003),
+    (1300, 10004); 
+
+INSERT INTO Emprestimos (CodigoUsuario, CodigoLivro, DataEmprestimo, DataPrevisaoDevolucao, DataRealDevolucao, Situacao)
+VALUES 
+    (1000, 10001, '2026-12-01', '2026-12-15', NULL, 'Emprestado'),
+    (1100, 10002, '2026-11-10', '2026-11-24', '2026-11-22', 'Devolvido'),
+    (1200, 10003, '2026-11-15', '2026-11-30', NULL, 'Atrasado'),
+    (1300, 10004, '2026-12-05', '2026-12-19', NULL, 'Emprestado');
+GO
