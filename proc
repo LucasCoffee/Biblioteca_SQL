@@ -1,0 +1,69 @@
+create proc RealizarEmprestimo  
+	@CodigoUsuario int,
+	@CodigoLivro int
+As 
+begin 
+
+	Declare 
+		@ExisteAtrasados         
+		
+	If EXISTS ( SELECT 1 from Emprestimos e where e.CodigoUsuario = @CodigoUsuario AND e.Situacao = 'Atrasado';)
+	begin
+		print 'Usuario tem: ' + CAST(@ExisteAtrasados as varchar(2)) + ' livros atrasados.'
+	end
+	else 
+	begin
+
+		IF EXISTS ( SELECT 1 from livros l where  l.CodigoLivro = @CodigoLivro AND l.QuantidadeDisponivel >= 1)
+		begin
+			INSERT INTO Emprestimos (CodigoUsuario, CodigoLivro, DataEmprestimo, DataPrevisaoDevolucao, DataRealDevolucao, Situacao)
+				values (@CodigoUsuario, @CodigoLivro,  CAST(GETDATE() AS DATE), DATEADD(DAY, 7, CAST(GETDATE() AS DATE)), null, 'Emprestado');
+			print 'Emprestimo realizado com sucesso'
+
+			UPDATE Livros 
+				SET QuantidadeDisponivel = QuantidadeDisponivel - 1
+       				WHERE CodigoLivro = @CodigoLivro;
+
+		end
+		else 
+			print 'Livro não disponivel para emprestimo'
+		end
+	end
+end;
+
+create proc RealizarDevolucao
+	@CodigoLivro int,
+	@CodigoUsuario int
+as 
+begin
+	
+	IF EXISTS 
+		( SELECT 1 from livros l 
+			where l.CodigoLivro = @CodigoLivro AND l.CodigoUsuario = @CodigoUsuario AND l.Situacao IN ('Emprestado', 'Atrasado')
+		)
+	begin	
+		update Emprestimos
+			set Situacao = "Devolvido"
+			set DataRealDevolucao = CAST(GETDATE() as DATE)
+		where l.CodigoLivro = @CodigoLivro AND l.CodigoUsuario = @CodigoUsuario AND l.Situacao IN ('Emprestado', 'Atrasado')
+
+		UPDATE Livros
+        	SET QuantidadeDisponivel = QuantidadeDisponivel + 1
+       			WHERE CodigoLivro = @CodigoLivro;
+
+		print 'Livro devolvido com sucesso'
+	end
+	else 
+	begin
+		print 'Nenhum registro encontrado com as informações fornecidas'
+	end
+	
+end
+
+create proc EncontrarAtrasados as begin
+
+	Update Emprestimos
+		set Situacao = 'Atrasado'
+			where Situacao = 'Emprestado' DataPrevisaoDevolucao  CAST(GETDATE() as DATE)
+
+end
